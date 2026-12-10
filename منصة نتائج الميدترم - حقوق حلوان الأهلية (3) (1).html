@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <title>نتائج الميدترم | برنامج الدراسات القانونية - جامعة حلوان الأهلية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Amiri for Legal/Academic Prestige -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS (xlsx) for parsing Excel files directly in browser -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        royal: {
+                            800: '#1e3a8a',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        header {
+            padding-top: env(safe-area-inset-top);
+        }
+        /* Prevent iOS Safari auto-zoom on input focus (requires >= 16px) */
+        input, select, textarea {
+            font-size: 16px !important;
+        }
+        button, a, select, input {
+            touch-action: manipulation;
+        }
+        .legal-pattern {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            #resultCard { box-shadow: none !important; border: 2px solid #0f172a !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen min-h-[100dvh] flex flex-col text-slate-800 antialiased selection:bg-amber-500 selection:text-white">
+
+    <!-- Top Navigation / Header -->
+    <header class="legal-pattern text-white shadow-xl border-b-4 border-amber-500 no-print">
+        <div class="max-w-6xl mx-auto px-4 py-4 sm:py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center sm:text-right w-full md:w-auto">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-lg shrink-0 border-2 border-amber-400/50">
+                    <!-- HNU Legal Studies SVG Logo -->
+                    <svg viewBox="0 0 220 220" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Top Arches -->
+                        <path d="M 68 95 L 68 55 C 68 28 86 14 107 14 L 107 24 C 91 24 78 35 78 55 L 78 95 Z" fill="#0A365C"/>
+                        <path d="M 152 95 L 152 55 C 152 28 134 14 113 14 L 113 24 C 129 24 142 35 142 55 L 142 95 Z" fill="#0A365C"/>
+                        <path d="M 86 95 L 86 62 C 86 45 76 35 58 35 L 58 26 C 82 26 96 40 96 62 L 96 95 Z" fill="#B86B25"/>
+                        <path d="M 134 95 L 134 62 C 134 45 144 35 162 35 L 162 26 C 138 26 124 40 124 62 L 124 95 Z" fill="#299FD6"/>
+
+                        <!-- HNU Letters -->
+                        <g fill="#0A365C" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="44" text-anchor="middle">
+                            <text x="64" y="142">H</text>
+                            <text x="110" y="142">N</text>
+                            <text x="155" y="142">U</text>
+                        </g>
+                        <!-- Green Horizontal Bar across HNU -->
+                        <rect x="46" y="122" width="128" height="5.5" fill="#689F38" rx="1"/>
+
+                        <!-- Arabic & English Text -->
+                        <text x="110" y="168" fill="#0A365C" font-family="'Cairo', sans-serif" font-weight="900" font-size="16.5" text-anchor="middle">برنامج الدراسات القانونية</text>
+                        <text x="110" y="188" fill="#0A365C" font-family="'Cairo', sans-serif" font-weight="900" font-size="16.5" text-anchor="middle">باللغة العربية</text>
+                        <text x="110" y="206" fill="#0A365C" font-family="Arial, sans-serif" font-weight="700" font-size="10.2" text-anchor="middle">Legal Studies Program In Arabic</text>
+                    </svg>
+                </div>
+                <div>
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold tracking-wide mb-1 border border-amber-400/30">
+                        جامعة حلوان الأهلية (HNU)
+                    </span>
+                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
+                        برنامج الدراسات القانونية باللغة العربية
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-300 font-medium mt-0.5">
+                        البوابة الإلكترونية المعتمدة لنتائج امتحانات منتصف الفصل الدراسي (Midterm)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Navigation Switcher -->
+            <div class="grid grid-cols-2 sm:flex items-center gap-2 bg-slate-900/60 p-1.5 rounded-xl border border-white/10 w-full sm:w-auto">
+                <button type="button" onclick="switchView('student')" id="navStudentBtn" class="px-4 py-2.5 sm:py-2 rounded-lg text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow cursor-pointer flex items-center justify-center">
+                    <i class="fa-solid fa-user-graduate ml-1.5"></i> بوابة الطالب
+                </button>
+                <button type="button" onclick="openAdminModal()" id="navAdminBtn" class="px-4 py-2.5 sm:py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer flex items-center justify-center">
+                    <i class="fa-solid fa-shield-halved ml-1.5"></i> إدارة الكنترول
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Notification Banner -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-5 sm:translate-x-0 z-50 flex flex-col gap-2 max-w-sm w-[92%] sm:w-full pointer-events-none"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-3 sm:px-4 py-6 sm:py-12">
+
+        <!-- ==================== STUDENT PORTAL VIEW ==================== -->
+        <section id="studentView" class="space-y-6 sm:space-y-8 transition-all">
+            
+            <!-- Search Card -->
+            <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden no-print">
+                <div class="bg-slate-900 px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between border-b border-amber-500/40">
+                    <div class="flex items-center gap-2.5 text-white">
+                        <i class="fa-solid fa-magnifying-glass text-amber-400"></i>
+                        <h2 class="font-bold text-base sm:text-lg">الاستعلام عن نتيجة الميدترم</h2>
+                    </div>
+                    <span class="text-xs text-slate-400 hidden sm:inline">العام الجامعي ٢٠٢٥ / ٢٠٢٦</span>
+                </div>
+
+                <div class="p-4 sm:p-8 space-y-4">
+                    <!-- Device Lock Active Banner (Shows Student Name ONLY without revealing code) -->
+                    <div id="deviceBoundBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                        <div class="flex items-center gap-2.5 text-amber-950">
+                            <i class="fa-solid fa-shield-halved text-amber-600 text-lg shrink-0"></i>
+                            <div>
+                                <span class="font-bold">هذا الجهاز مرتبط رسمياً بالطالب: </span>
+                                <span id="boundBannerName" class="font-black text-slate-900"></span>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-amber-800 bg-amber-200/60 px-2.5 py-1 rounded-lg self-start sm:self-auto">
+                            حماية الخصوصية مفعلة
+                        </span>
+                    </div>
+
+                    <form onsubmit="searchStudentResult(event)" class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-grow">
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-hashtag text-lg"></i>
+                            </div>
+                            <input type="text" id="studentCodeInput" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="25" placeholder="أدخل كود الطالب (مثال: 275250136)..." 
+                                class="w-full pr-12 pl-4 py-3.5 sm:py-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-base sm:text-lg font-bold tracking-wider text-slate-900 focus:outline-none focus:border-amber-500 focus:bg-white transition-all" required>
+                        </div>
+                        <button type="submit" id="searchResultBtn" class="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-gradient-to-l from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 active:scale-[0.99] text-slate-950 font-extrabold rounded-2xl shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2 text-base shrink-0 cursor-pointer">
+                            <span>عرض النتيجة</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Security Lock Violation Alert (Hidden unless unauthorized access is attempted) -->
+            <div id="securityLockCard" class="hidden bg-white rounded-2xl sm:rounded-3xl shadow-xl border-2 border-amber-500 p-6 sm:p-8 text-center">
+                <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">
+                    <i class="fa-solid fa-user-lock"></i>
+                </div>
+                <h3 class="text-lg sm:text-xl font-black text-slate-900 mb-2">عذراً، ممنوع الدخول على كود طالب آخر!</h3>
+                <p id="securityLockMessage" class="text-slate-700 text-sm sm:text-base max-w-lg mx-auto leading-relaxed font-bold bg-amber-50 border border-amber-200 rounded-2xl p-4 my-4">
+                    هذا الكود مرتبط بطالب آخر.
+                </p>
+                <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+                    حفاظاً على سرية درجات الطلاب، يُسمح لكل جهاز بالاستعلام عن كود طالب واحد فقط. في حال إدخال الكود بالخطأ أول مرة أو تغيير الهاتف، يرجى التواصل مع إدارة الكنترول لفك الارتباط.
+                </p>
+            </div>
+
+            <!-- Result Display Card (Hidden until searched) -->
+            <div id="resultCard" class="hidden bg-white rounded-2xl sm:rounded-3xl shadow-2xl border-2 border-slate-900 overflow-hidden">
+                <!-- Official Header -->
+                <div class="legal-pattern text-white p-5 sm:p-8 border-b-4 border-amber-500 relative">
+                    <div class="flex flex-row justify-between items-center gap-3 sm:gap-4">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 text-amber-400 text-[11px] sm:text-xs font-bold mb-1">
+                                <i class="fa-solid fa-certificate shrink-0"></i>
+                                <span class="truncate">بيان درجات رسمي - امتحانات منتصف الفصل الدراسي</span>
+                            </div>
+                            <h3 id="resStudentName" class="text-xl sm:text-3xl font-black text-white break-words leading-tight">اسم الطالب</h3>
+                        </div>
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-1 shadow-md shrink-0">
+                            <svg viewBox="0 0 220 220" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 68 95 L 68 55 C 68 28 86 14 107 14 L 107 24 C 91 24 78 35 78 55 L 78 95 Z" fill="#0A365C"/>
+                                <path d="M 152 95 L 152 55 C 152 28 134 14 113 14 L 113 24 C 129 24 142 35 142 55 L 142 95 Z" fill="#0A365C"/>
+                                <path d="M 86 95 L 86 62 C 86 45 76 35 58 35 L 58 26 C 82 26 96 40 96 62 L 96 95 Z" fill="#B86B25"/>
+                                <path d="M 134 95 L 134 62 C 134 45 144 35 162 35 L 162 26 C 138 26 124 40 124 62 L 124 95 Z" fill="#299FD6"/>
+                                <g fill="#0A365C" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="44" text-anchor="middle">
+                                    <text x="64" y="142">H</text>
+                                    <text x="110" y="142">N</text>
+                                    <text x="155" y="142">U</text>
+                                </g>
+                                <rect x="46" y="122" width="128" height="5.5" fill="#689F38" rx="1"/>
+                                <text x="110" y="168" fill="#0A365C" font-family="'Cairo', sans-serif" font-weight="900" font-size="16.5" text-anchor="middle">برنامج الدراسات القانونية</text>
+                                <text x="110" y="188" fill="#0A365C" font-family="'Cairo', sans-serif" font-weight="900" font-size="16.5" text-anchor="middle">باللغة العربية</text>
+                                <text x="110" y="206" fill="#0A365C" font-family="Arial, sans-serif" font-weight="700" font-size="10.2" text-anchor="middle">Legal Studies Program In Arabic</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 sm:mt-6 pt-4 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-sm">
+                        <div class="bg-white/5 sm:bg-transparent p-2.5 sm:p-0 rounded-xl">
+                            <span class="text-slate-300 block text-xs">كود الطالب:</span>
+                            <span id="resStudentCode" class="font-mono font-bold text-base tracking-wider text-amber-300">000000</span>
+                        </div>
+                        <div class="bg-white/5 sm:bg-transparent p-2.5 sm:p-0 rounded-xl">
+                            <span class="text-slate-300 block text-xs">البرنامج الدراسي:</span>
+                            <span class="font-bold">الدراسات القانونية باللغة العربية</span>
+                        </div>
+                        <div class="bg-white/5 sm:bg-transparent p-2.5 sm:p-0 rounded-xl">
+                            <span class="text-slate-300 block text-xs">عدد المواد المرصودة:</span>
+                            <span id="resSubjectsCount" class="font-bold">0 مواد</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grades Table -->
+                <div class="p-4 sm:p-8">
+                    <div class="overflow-x-auto -mx-1 px-1 rounded-2xl">
+                        <div class="inline-block min-w-full align-middle rounded-2xl border border-slate-200 overflow-hidden">
+                            <table class="min-w-full text-right border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 text-xs sm:text-sm border-b-2 border-slate-200">
+                                        <th class="py-3 sm:py-4 px-2.5 sm:px-5 font-extrabold w-10 sm:w-16 text-center">م</th>
+                                        <th class="py-3 sm:py-4 px-3 sm:px-5 font-extrabold">اسم المقرر الدراسي</th>
+                                        <th class="py-3 sm:py-4 px-2.5 sm:px-5 font-extrabold text-center whitespace-nowrap">العظمى</th>
+                                        <th class="py-3 sm:py-4 px-2.5 sm:px-5 font-extrabold text-center whitespace-nowrap">الدرجة</th>
+                                        <th class="py-3 sm:py-4 px-2.5 sm:px-5 font-extrabold text-center whitespace-nowrap">التقييم</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resGradesBody" class="divide-y divide-slate-200 text-xs sm:text-base">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Summary & Print Footer -->
+                    <div class="mt-5 sm:mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold shrink-0">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-500 block">إجمالي درجات الميدترم المرصودة</span>
+                                <span id="resTotalScore" class="text-lg font-black text-slate-900">0 / 0</span>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="window.print()" class="no-print w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i class="fa-solid fa-print text-amber-400"></i>
+                            <span>طباعة بيان الدرجات</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Not Found State -->
+            <div id="notFoundCard" class="hidden bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-red-200 p-6 sm:p-8 text-center">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-user-xmark"></i>
+                </div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-2">عذراً، لم يتم العثور على نتائج لهذا الكود</h3>
+                <p class="text-slate-600 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
+                    يرجى التأكد من كتابة كود الطالب بشكل صحيح كما هو مسجل في شيتات الكنترول، أو قد يكون لم يتم رفع نتائج فرقتك بعد.
+                </p>
+            </div>
+        </section>
+
+        <!-- ==================== ADMIN CONTROL PANEL VIEW ==================== -->
+        <section id="adminView" class="hidden space-y-6 sm:space-y-8">
+            
+            <!-- Admin Header Bar -->
+            <div class="bg-slate-900 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl border-b-4 border-amber-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-amber-400 text-xs font-bold mb-1">
+                        <i class="fa-solid fa-lock-open"></i>
+                        <span>صلاحيات مسؤول الكنترول مفعلة</span>
+                    </div>
+                    <h2 class="text-lg sm:text-2xl font-black">لوحة إدارة ورفع نتائج الميدترم (Excel)</h2>
+                    <p class="text-xs text-slate-300 mt-1">اختر الفرقة الدراسية، أضف المادة، وارفع ملف الإكسيل ليتم ربطه تلقائياً بكود الطالب.</p>
+                </div>
+                <div class="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
+                    <button type="button" onclick="downloadSampleExcel()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-file-excel"></i> نموذج Excel
+                    </button>
+                    <button type="button" onclick="logoutAdmin()" class="px-4 py-2.5 bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-bold rounded-xl transition cursor-pointer">
+                        خروج
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload Card -->
+            <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-8">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mb-6 flex items-center gap-2 border-b border-slate-100 pb-4">
+                    <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-black text-sm shrink-0">
+                        <i class="fa-solid fa-file-circle-plus"></i>
+                    </span>
+                    <span>إضافة مادة جديدة ورفع شيت الإكسيل</span>
+                </h3>
+
+                <form id="uploadForm" onsubmit="handleExcelUpload(event)" class="space-y-5 sm:space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                        <!-- Select Academic Year -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">
+                                <i class="fa-solid fa-layer-group text-amber-600 ml-1"></i> اختر الفرقة الدراسية
+                            </label>
+                            <select id="adminYearSelect" required class="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-amber-500 transition">
+                                <option value="الفرقة الأولى">الفرقة الأولى</option>
+                                <option value="الفرقة الثانية">الفرقة الثانية</option>
+                                <option value="الفرقة الثالثة">الفرقة الثالثة</option>
+                                <option value="الفرقة الرابعة">الفرقة الرابعة</option>
+                            </select>
+                        </div>
+
+                        <!-- Subject Name -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">
+                                <i class="fa-solid fa-book-open-reader text-amber-600 ml-1"></i> اسم المادة (المقرر)
+                            </label>
+                            <input type="text" id="adminSubjectInput" placeholder="مثال: القانون الدستوري" required
+                                class="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-amber-500 transition">
+                        </div>
+
+                        <!-- Max Score -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">
+                                <i class="fa-solid fa-star text-amber-600 ml-1"></i> الدرجة العظمى للميدترم
+                            </label>
+                            <input type="number" id="adminMaxScoreInput" inputmode="decimal" value="5" min="1" max="100" step="0.5" required
+                                class="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-amber-500 transition">
+                        </div>
+                    </div>
+
+                    <!-- Excel File Dropzone -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">
+                            <i class="fa-solid fa-file-arrow-up text-emerald-600 ml-1"></i> ملف الإكسيل الرسمي الخاص بالمادة (.xlsx, .xls, .csv)
+                        </label>
+                        <div class="relative border-2 border-dashed border-slate-300 hover:border-amber-500 bg-slate-50 hover:bg-amber-50/30 rounded-2xl p-5 sm:p-6 text-center transition-all cursor-pointer">
+                            <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" required onchange="updateFileNameDisplay(this)"
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <div class="space-y-2 pointer-events-none">
+                                <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl">
+                                    <i class="fa-solid fa-file-excel"></i>
+                                </div>
+                                <p id="fileNameLabel" class="text-sm font-bold text-slate-800 break-words">اضغط هنا لاختيار ملف الإكسيل أو اسحبه وأفلته</p>
+                                <p class="text-xs text-slate-500">
+                                    يدعم شيت الجامعة الرسمي تلقائياً: <span class="font-bold text-slate-700">(Student ID - Student Name - ... - Midterm)</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" id="uploadSubmitBtn" class="w-full sm:w-auto px-8 py-4 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-amber-400 font-extrabold rounded-2xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>اعتماد ورفع نتائج المادة</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Uploaded Subjects Management Table -->
+            <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-slate-100 pb-4">
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-blue-900 text-white flex items-center justify-center font-black text-sm shrink-0">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </span>
+                        <span>المواد المرفوعة حالياً على المنصة</span>
+                    </h3>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <span id="cloudStatusBadge" class="px-3 py-1 bg-amber-50 text-amber-800 rounded-full text-xs font-extrabold flex items-center gap-1.5">
+                            <i class="fa-solid fa-spinner fa-spin"></i> جاري الاتصال بالسحابة...
+                        </span>
+                        <span id="totalSubjectsBadge" class="px-3 py-1 bg-blue-50 text-blue-800 rounded-full text-xs font-extrabold">
+                            0 مواد مرفوعة
+                        </span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto -mx-1 px-1 rounded-2xl">
+                    <div class="inline-block min-w-full align-middle rounded-2xl border border-slate-200 overflow-hidden">
+                        <table class="min-w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs sm:text-sm border-b border-slate-200">
+                                    <th class="py-3.5 px-4 font-extrabold whitespace-nowrap">الفرقة الدراسية</th>
+                                    <th class="py-3.5 px-4 font-extrabold">اسم المقرر</th>
+                                    <th class="py-3.5 px-4 font-extrabold text-center whitespace-nowrap">العظمى</th>
+                                    <th class="py-3.5 px-4 font-extrabold text-center whitespace-nowrap">عدد الطلاب</th>
+                                    <th class="py-3.5 px-4 font-extrabold text-center whitespace-nowrap">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminSubjectsTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                                <!-- Dynamic Subjects -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Device Locks Management Card (Admin Unbind Control) -->
+            <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-black text-sm shrink-0">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </span>
+                            <span>إدارة حماية الأجهزة وفك ارتباط الأكواد</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1">يمكنك هنا فك الحظر أو ارتباط الجهاز لأي طالب أدخل كوده بالخطأ أو غيّر هاتفه.</p>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <span id="totalLocksBadge" class="px-3 py-1 bg-amber-50 text-amber-800 rounded-full text-xs font-extrabold">
+                            0 أجهزة مرتبطة
+                        </span>
+                        <button type="button" onclick="resetCurrentBrowserLock()" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full text-xs font-bold transition cursor-pointer" title="تصفير ارتباط هذا المتصفح للتجربة">
+                            تصفير جهازي الحالي
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Lock by Student Code or Name -->
+                <div class="mb-4">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </div>
+                        <input type="text" id="lockSearchInput" oninput="renderDeviceLocksTable()" placeholder="ابحث بكود الطالب أو اسمه لفك الارتباط..."
+                            class="w-full pr-10 pl-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500 transition">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto -mx-1 px-1 rounded-2xl">
+                    <div class="inline-block min-w-full align-middle rounded-2xl border border-slate-200 overflow-hidden">
+                        <table class="min-w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs sm:text-sm border-b border-slate-200">
+                                    <th class="py-3.5 px-4 font-extrabold whitespace-nowrap">كود الطالب</th>
+                                    <th class="py-3.5 px-4 font-extrabold">اسم الطالب</th>
+                                    <th class="py-3.5 px-4 font-extrabold text-center whitespace-nowrap">تاريخ الربط</th>
+                                    <th class="py-3.5 px-4 font-extrabold text-center whitespace-nowrap">إجراء الكنترول</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminLocksTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                                <!-- Dynamic Device Locks -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Admin Password Modal -->
+    <div id="adminPasswordModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-t-4 border-amber-500">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-base sm:text-lg text-slate-900">دخول إدارة الكنترول</h3>
+                        <p class="text-xs text-slate-500">أدخل الرقم السري الخاص بلجنة الكنترول</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="adminPasswordInput" autocomplete="current-password" placeholder="••••••••••" maxlength="30" required
+                        class="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-center text-lg font-black tracking-wider text-slate-900 focus:outline-none focus:border-amber-500">
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-amber-400 font-extrabold rounded-xl shadow-lg transition cursor-pointer">
+                    تأكيد الدخول
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t-4 border-amber-500/80 mt-auto no-print">
+        <div class="max-w-5xl mx-auto px-4 space-y-6">
+            <!-- Academic Supervision, Coordination & Registrar -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 text-center shadow-inner">
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold mb-1.5">
+                        المشرف على البرنامج - عميدة الكلية
+                    </span>
+                    <p class="text-base sm:text-lg font-extrabold text-white">
+                        أ.د / أمل لطفي جاب الله
+                    </p>
+                </div>
+                <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 text-center shadow-inner">
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold mb-1.5">
+                        منسق البرنامج
+                    </span>
+                    <p class="text-base sm:text-lg font-extrabold text-white">
+                        د / أحمد حسين جمعة
+                    </p>
+                </div>
+                <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 text-center shadow-inner">
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold mb-1.5">
+                        مسجل البرنامج
+                    </span>
+                    <p class="text-base sm:text-lg font-extrabold text-white">
+                        د / إبراهيم محمد
+                    </p>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <div class="pt-4 border-t border-slate-800 text-center text-xs sm:text-sm">
+                <p class="font-bold text-slate-300">جميع الحقوق محفوظة &copy; ٢٠٢٦</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic with Firebase Cloud Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. FIREBASE CONFIGURATION & CLOUD SETUP
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDo3PmEDegxqPeNRjpwIuKGCxcTdTAZRKw",
+            authDomain: "hun-law-results.firebaseapp.com",
+            projectId: "hun-law-results",
+            storageBucket: "hun-law-results.firebasestorage.app",
+            messagingSenderId: "696391510374",
+            appId: "1:696391510374:web:9690e5ca78c8caf6da40a7",
+            measurementId: "G-JBLMY9BXRS"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const subjectsCollectionRef = collection(db, "midterm_subjects");
+        const deviceLocksCollectionRef = collection(db, "student_device_locks");
+
+        const ADMIN_PASS = "Helwan@2026@";
+        const LOCAL_DEVICE_KEY = "hnu_law_device_fingerprint_v1";
+        const LOCAL_BOUND_INFO_KEY = "hnu_law_bound_student_v1";
+
+        let isAdminAuthenticated = false;
+        let subjectsDatabase = [];
+        let deviceLocksMap = {};
+        let isCloudLoaded = false;
+
+        // Generate or retrieve persistent unique device ID for this browser/phone
+        function getOrCreateDeviceId() {
+            try {
+                let id = localStorage.getItem(LOCAL_DEVICE_KEY);
+                if (!id) {
+                    id = 'DEV_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 10);
+                    localStorage.setItem(LOCAL_DEVICE_KEY, id);
+                }
+                return id;
+            } catch (e) {
+                return 'DEV_SESSION_' + Math.random().toString(36).substring(2, 10);
+            }
+        }
+
+        function getLocalBoundStudent() {
+            try {
+                const raw = localStorage.getItem(LOCAL_BOUND_INFO_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setLocalBoundStudent(info) {
+            try {
+                if (info) {
+                    localStorage.setItem(LOCAL_BOUND_INFO_KEY, JSON.stringify(info));
+                } else {
+                    localStorage.removeItem(LOCAL_BOUND_INFO_KEY);
+                }
+            } catch (e) {}
+            updateDeviceBoundBanner();
+        }
+
+        async function updateDeviceBoundBanner() {
+            const banner = document.getElementById('deviceBoundBanner');
+            const nameEl = document.getElementById('boundBannerName');
+            if (!banner) return;
+
+            const currentDeviceId = getOrCreateDeviceId();
+            const localInfo = getLocalBoundStudent();
+
+            if (localInfo && localInfo.studentCode) {
+                try {
+                    const docKey = normalizeDigits(localInfo.studentCode).toLowerCase();
+                    const snap = await getDoc(doc(deviceLocksCollectionRef, docKey));
+                    if (!snap.exists() || snap.data().deviceId !== currentDeviceId) {
+                        try { localStorage.removeItem(LOCAL_BOUND_INFO_KEY); } catch (e) {}
+                        banner.classList.add('hidden');
+                        return;
+                    }
+                    banner.classList.remove('hidden');
+                    if (nameEl) nameEl.textContent = snap.data().studentName || localInfo.studentName || 'طالب مقيد';
+                } catch (e) {
+                    banner.classList.remove('hidden');
+                    if (nameEl) nameEl.textContent = localInfo.studentName || 'طالب مقيد';
+                }
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        // Real-time Cloud Listener for Subjects
+        onSnapshot(subjectsCollectionRef, (snapshot) => {
+            const loaded = [];
+            snapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                loaded.push({
+                    id: docSnap.id,
+                    year: data.year || '',
+                    subjectName: data.subjectName || '',
+                    maxScore: Number(data.maxScore) || 5,
+                    students: Array.isArray(data.students) ? data.students : [],
+                    updatedAt: data.updatedAt || 0
+                });
+            });
+            loaded.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            subjectsDatabase = loaded;
+            isCloudLoaded = true;
+
+            const statusBadge = document.getElementById('cloudStatusBadge');
+            if (statusBadge) {
+                statusBadge.className = "px-3 py-1 bg-emerald-50 text-emerald-800 rounded-full text-xs font-extrabold flex items-center gap-1.5";
+                statusBadge.innerHTML = `<i class="fa-solid fa-cloud-check"></i> متصل بالسحابة`;
+            }
+            renderAdminSubjectsTable();
+        }, (error) => {
+            console.error("Firestore Sync Error:", error);
+            const statusBadge = document.getElementById('cloudStatusBadge');
+            if (statusBadge) {
+                statusBadge.className = "px-3 py-1 bg-red-50 text-red-700 rounded-full text-xs font-extrabold flex items-center gap-1.5";
+                statusBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> خطأ في الاتصال`;
+            }
+            showToast('تعذر الاتصال بقاعدة البيانات السحابية. تحقق من الإنترنت أو صلاحيات Firestore.', 'error');
+        });
+
+        // Load Device Locks ONLY when Admin opens Control Panel (saves 98% of daily Firestore reads!)
+        async function loadAdminDeviceLocks() {
+            if (!isAdminAuthenticated) return;
+            try {
+                const snapshot = await getDocs(deviceLocksCollectionRef);
+                const locks = {};
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    locks[docSnap.id] = {
+                        studentCode: data.studentCode || docSnap.id,
+                        studentName: data.studentName || 'طالب مقيد',
+                        deviceId: data.deviceId || '',
+                        boundAt: data.boundAt || 0
+                    };
+                });
+                deviceLocksMap = locks;
+                renderDeviceLocksTable();
+            } catch (error) {
+                console.error("Device Locks Load Error:", error);
+            }
+        }
+
+        // ==========================================
+        // 2. UTILITY FUNCTIONS
+        // ==========================================
+        function normalizeDigits(str) {
+            if (str === null || str === undefined) return '';
+            const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+            return String(str)
+                .replace(/[٠-٩]/g, d => arabicDigits.indexOf(d))
+                .trim();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-900 border-emerald-500 text-white',
+                error: 'bg-red-900 border-red-500 text-white',
+                info: 'bg-slate-900 border-amber-500 text-white'
+            };
+
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-red-400',
+                info: 'fa-circle-info text-amber-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-2xl border-r-4 ${colors[type] || colors.info} text-sm font-bold transition-all duration-300`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-lg shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==========================================
+        // 3. NAVIGATION & AUTHENTICATION
+        // ==========================================
+        window.switchView = function(view) {
+            const studentView = document.getElementById('studentView');
+            const adminView = document.getElementById('adminView');
+            const navStudentBtn = document.getElementById('navStudentBtn');
+            const navAdminBtn = document.getElementById('navAdminBtn');
+
+            if (view === 'student') {
+                studentView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                navStudentBtn.className = "px-4 py-2.5 sm:py-2 rounded-lg text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow cursor-pointer flex items-center justify-center";
+                navAdminBtn.className = "px-4 py-2.5 sm:py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer flex items-center justify-center";
+            } else if (view === 'admin') {
+                if (!isAdminAuthenticated) {
+                    window.openAdminModal();
+                    return;
+                }
+                studentView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                navAdminBtn.className = "px-4 py-2.5 sm:py-2 rounded-lg text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow cursor-pointer flex items-center justify-center";
+                navStudentBtn.className = "px-4 py-2.5 sm:py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer flex items-center justify-center";
+                renderAdminSubjectsTable();
+                loadAdminDeviceLocks();
+            }
+        };
+
+        window.openAdminModal = function() {
+            if (isAdminAuthenticated) {
+                window.switchView('admin');
+                return;
+            }
+            const modal = document.getElementById('adminPasswordModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                const input = document.getElementById('adminPasswordInput');
+                input.value = '';
+                input.focus();
+            }, 100);
+        };
+
+        window.closeAdminModal = function() {
+            document.getElementById('adminPasswordModal').classList.add('hidden');
+        };
+
+        window.verifyAdminPassword = function(event) {
+            event.preventDefault();
+            const entered = normalizeDigits(document.getElementById('adminPasswordInput').value);
+            if (entered === ADMIN_PASS) {
+                isAdminAuthenticated = true;
+                window.closeAdminModal();
+                window.switchView('admin');
+                showToast('تم تسجيل الدخول إلى لوحة الكنترول بنجاح', 'success');
+            } else {
+                showToast('الرقم السري غير صحيح! يرجى المحاولة مرة أخرى', 'error');
+                document.getElementById('adminPasswordInput').value = '';
+                document.getElementById('adminPasswordInput').focus();
+            }
+        };
+
+        window.logoutAdmin = function() {
+            isAdminAuthenticated = false;
+            window.switchView('student');
+            showToast('تم تسجيل الخروج من لوحة الكنترول', 'info');
+        };
+
+        // ==========================================
+        // 4. STUDENT PORTAL SEARCH & DISPLAY (WITH SINGLE-READ DEVICE LOCK)
+        // ==========================================
+        window.searchStudentResult = async function(event) {
+            if (event) event.preventDefault();
+            const rawCode = document.getElementById('studentCodeInput').value;
+            const searchCode = normalizeDigits(rawCode).toLowerCase();
+
+            const resultCard = document.getElementById('resultCard');
+            const notFoundCard = document.getElementById('notFoundCard');
+            const securityLockCard = document.getElementById('securityLockCard');
+            const securityLockMessage = document.getElementById('securityLockMessage');
+            const searchBtn = document.getElementById('searchResultBtn');
+
+            if (!searchCode) {
+                showToast('يرجى إدخال كود الطالب أولاً', 'error');
+                return;
+            }
+
+            if (!isCloudLoaded && subjectsDatabase.length === 0) {
+                showToast('جاري تحميل البيانات من السحابة، يرجى المحاولة بعد لحظة...', 'info');
+                return;
+            }
+
+            const currentDeviceId = getOrCreateDeviceId();
+
+            // Check 1: Is this phone/browser already bound to a DIFFERENT student? (Verify against cloud with 1 single read)
+            const localBound = getLocalBoundStudent();
+            if (localBound && normalizeDigits(localBound.studentCode).toLowerCase() !== searchCode) {
+                try {
+                    const localCodeKey = normalizeDigits(localBound.studentCode).toLowerCase();
+                    const localLockSnap = await getDoc(doc(deviceLocksCollectionRef, localCodeKey));
+                    if (localLockSnap.exists() && localLockSnap.data().deviceId === currentDeviceId) {
+                        const activeStudentName = localLockSnap.data().studentName || localBound.studentName;
+                        resultCard.classList.add('hidden');
+                        notFoundCard.classList.add('hidden');
+                        securityLockCard.classList.remove('hidden');
+                        securityLockMessage.innerHTML = `هذا الجهاز مرتبط مسبقاً بالطالب: <span class="text-slate-950 underline">${activeStudentName}</span>، وممنوع الدخول على كود طالب آخر.`;
+                        showToast('ممنوع الدخول على كود طالب آخر من هذا الجهاز!', 'error');
+                        securityLockCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        return;
+                    } else {
+                        // Admin unbound this student -> clear stale local lock
+                        setLocalBoundStudent(null);
+                    }
+                } catch (err) {
+                    console.error("Local lock check error:", err);
+                }
+            }
+
+            // Check 2: Fetch ONLY this student code's lock document (1 single Firestore read!)
+            let existingCodeLock = null;
+            try {
+                if (searchBtn) searchBtn.disabled = true;
+                const lockSnap = await getDoc(doc(deviceLocksCollectionRef, searchCode));
+                if (lockSnap.exists()) {
+                    existingCodeLock = lockSnap.data();
+                }
+            } catch (err) {
+                console.error("Code lock read error:", err);
+            } finally {
+                if (searchBtn) searchBtn.disabled = false;
+            }
+
+            if (existingCodeLock && existingCodeLock.deviceId && existingCodeLock.deviceId !== currentDeviceId) {
+                resultCard.classList.add('hidden');
+                notFoundCard.classList.add('hidden');
+                securityLockCard.classList.remove('hidden');
+                securityLockMessage.innerHTML = `هذا الكود مرتبط بالفعل باسم الطالب: <span class="text-slate-950 underline">${existingCodeLock.studentName}</span> على جهاز آخر، وممنوع الدخول عليه من جهاز مختلف.`;
+                showToast('هذا الكود مرتبط بجهاز طالب آخر!', 'error');
+                securityLockCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+
+            let foundRecords = [];
+            let studentName = '';
+
+            subjectsDatabase.forEach(subject => {
+                const match = subject.students.find(st => normalizeDigits(st.studentCode).toLowerCase() === searchCode);
+                if (match) {
+                    if (!studentName && match.name) studentName = match.name;
+                    foundRecords.push({
+                        subjectName: subject.subjectName,
+                        maxScore: Number(subject.maxScore) || 5,
+                        score: match.score
+                    });
+                }
+            });
+
+            if (foundRecords.length === 0) {
+                resultCard.classList.add('hidden');
+                securityLockCard.classList.add('hidden');
+                notFoundCard.classList.remove('hidden');
+                showToast('لم يتم العثور على درجات مسجلة لهذا الكود', 'error');
+                return;
+            }
+
+            // Valid student found & allowed -> Bind this code to this device permanently until admin resets it
+            const resolvedName = studentName || 'طالب مقيد بالبرنامج';
+            if (!existingCodeLock) {
+                try {
+                    if (searchBtn) searchBtn.disabled = true;
+                    await setDoc(doc(deviceLocksCollectionRef, searchCode), {
+                        studentCode: rawCode.trim(),
+                        studentName: resolvedName,
+                        deviceId: currentDeviceId,
+                        boundAt: Date.now()
+                    });
+                } catch (err) {
+                    console.error("Failed to save device lock in cloud:", err);
+                } finally {
+                    if (searchBtn) searchBtn.disabled = false;
+                }
+            }
+            setLocalBoundStudent({
+                studentCode: rawCode.trim(),
+                studentName: resolvedName,
+                deviceId: currentDeviceId
+            });
+
+            notFoundCard.classList.add('hidden');
+            securityLockCard.classList.add('hidden');
+            resultCard.classList.remove('hidden');
+
+            document.getElementById('resStudentName').textContent = resolvedName;
+            document.getElementById('resStudentCode').textContent = rawCode.trim();
+            document.getElementById('resSubjectsCount').textContent = `${foundRecords.length} مواد`;
+
+            let totalObtained = 0;
+            let totalMax = 0;
+
+            const tbody = document.getElementById('resGradesBody');
+            tbody.innerHTML = foundRecords.map((rec, index) => {
+                const numericScore = parseFloat(rec.score);
+                const isValidNumber = !isNaN(numericScore);
+                if (isValidNumber) {
+                    totalObtained += numericScore;
+                    totalMax += rec.maxScore;
+                }
+
+                const percentage = isValidNumber && rec.maxScore > 0 ? (numericScore / rec.maxScore) * 100 : 0;
+                let badgeHtml = `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700">مرصود</span>`;
+                if (isValidNumber) {
+                    if (percentage >= 85) {
+                        badgeHtml = `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">ممتاز</span>`;
+                    } else if (percentage >= 75) {
+                        badgeHtml = `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">جيد جداً</span>`;
+                    } else if (percentage >= 65) {
+                        badgeHtml = `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">جيد</span>`;
+                    } else if (percentage >= 50) {
+                        badgeHtml = `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-orange-100 text-orange-800">مقبول</span>`;
+                    } else {
+                        badgeHtml = `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-800">دون المستوى</span>`;
+                    }
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3.5 sm:py-4 px-2.5 sm:px-5 text-center font-bold text-slate-500">${index + 1}</td>
+                        <td class="py-3.5 sm:py-4 px-3 sm:px-5 font-extrabold text-slate-900 min-w-[140px]">${rec.subjectName}</td>
+                        <td class="py-3.5 sm:py-4 px-2.5 sm:px-5 text-center font-mono font-bold text-slate-600">${rec.maxScore}</td>
+                        <td class="py-3.5 sm:py-4 px-2.5 sm:px-5 text-center font-mono font-black text-base sm:text-lg text-blue-950">${rec.score}</td>
+                        <td class="py-3.5 sm:py-4 px-2.5 sm:px-5 text-center whitespace-nowrap">${badgeHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('resTotalScore').textContent = `${Number(totalObtained.toFixed(2))} / ${totalMax}`;
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+
+        // ==========================================
+        // 5. ADMIN EXCEL PARSING & CLOUD UPLOAD
+        // ==========================================
+        window.updateFileNameDisplay = function(input) {
+            const label = document.getElementById('fileNameLabel');
+            if (input.files && input.files.length > 0) {
+                label.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-check-circle ml-1"></i> تم اختيار الملف: ${input.files[0].name}</span>`;
+            } else {
+                label.textContent = 'اضغط هنا لاختيار ملف الإكسيل أو اسحبه وأفلته';
+            }
+        };
+
+        window.handleExcelUpload = function(event) {
+            event.preventDefault();
+            const year = document.getElementById('adminYearSelect').value;
+            const subjectName = document.getElementById('adminSubjectInput').value.trim();
+            const maxScore = parseFloat(document.getElementById('adminMaxScoreInput').value) || 5;
+            const fileInput = document.getElementById('excelFileInput');
+            const submitBtn = document.getElementById('uploadSubmitBtn');
+
+            if (!fileInput.files || fileInput.files.length === 0) {
+                showToast('يرجى اختيار ملف الإكسيل أولاً', 'error');
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                showToast('جاري تحميل مكتبة الإكسيل، يرجى المحاولة بعد ثوانٍ', 'error');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = async function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                    if (!rows || rows.length < 2) {
+                        showToast('ملف الإكسيل فارغ أو لا يحتوي على بيانات طلاب!', 'error');
+                        return;
+                    }
+
+                    // Locate header row and exact columns (Student ID, Student Name, Midterm)
+                    let headerRowIndex = 0;
+                    let idColIdx = 0;
+                    let nameColIdx = 1;
+                    let midtermColIdx = 6;
+
+                    for (let r = 0; r < Math.min(rows.length, 10); r++) {
+                        const row = rows[r].map(cell => String(cell).trim().toLowerCase());
+                        const foundId = row.findIndex(c => c.includes('student id') || c === 'id' || c.includes('كود') || c.includes('الكود'));
+                        const foundMidterm = row.findIndex(c => c.includes('midterm') || c.includes('ميدترم') || c.includes('ميد ترم') || c.includes('أعمال'));
+
+                        if (foundId !== -1 || foundMidterm !== -1) {
+                            headerRowIndex = r;
+                            if (foundId !== -1) idColIdx = foundId;
+                            const foundName = row.findIndex(c => c.includes('student name') || c.includes('name') || c.includes('اسم') || c.includes('الاسم'));
+                            if (foundName !== -1) nameColIdx = foundName;
+                            if (foundMidterm !== -1) midtermColIdx = foundMidterm;
+                            break;
+                        }
+                    }
+
+                    const parsedStudents = [];
+                    for (let i = headerRowIndex + 1; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row || row.length === 0) continue;
+
+                        const rawId = normalizeDigits(row[idColIdx]);
+                        if (!rawId || rawId.toLowerCase() === 'student id') continue;
+
+                        const studentName = String(row[nameColIdx] || '').trim();
+                        const rawScore = row[midtermColIdx];
+
+                        if (rawScore === '' || rawScore === null || rawScore === undefined) continue;
+
+                        const cleanScoreStr = normalizeDigits(rawScore);
+                        const numScore = parseFloat(cleanScoreStr);
+
+                        parsedStudents.push({
+                            studentCode: rawId,
+                            name: studentName || 'طالب مقيد',
+                            score: !isNaN(numScore) ? numScore : cleanScoreStr
+                        });
+                    }
+
+                    if (parsedStudents.length === 0) {
+                        showToast('لم يتم العثور على درجات مرصودة في عمود Midterm داخل الملف!', 'error');
+                        return;
+                    }
+
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الرفع إلى السحابة...</span>`;
+                    }
+
+                    const safeDocId = encodeURIComponent(`${year}_${subjectName}`).replace(/%/g, '_');
+
+                    await setDoc(doc(subjectsCollectionRef, safeDocId), {
+                        year,
+                        subjectName,
+                        maxScore,
+                        students: parsedStudents,
+                        updatedAt: Date.now()
+                    });
+
+                    showToast(`تم رفع وحفظ مادة "${subjectName}" على السحابة بنجاح (${parsedStudents.length} طالب)`, 'success');
+
+                    document.getElementById('uploadForm').reset();
+                    document.getElementById('adminMaxScoreInput').value = 5;
+                    document.getElementById('fileNameLabel').textContent = 'اضغط هنا لاختيار ملف الإكسيل أو اسحبه وأفلته';
+
+                } catch (err) {
+                    console.error("Upload Error:", err);
+                    showToast('حدث خطأ أثناء رفع البيانات إلى قاعدة البيانات السحابية.', 'error');
+                } finally {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> <span>اعتماد ورفع نتائج المادة</span>`;
+                    }
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+        };
+
+        function formatSubjectsCountArabic(count) {
+            if (count === 0) return '0 مواد مرفوعة';
+            if (count === 1) return 'مادة واحدة مرفوعة';
+            if (count === 2) return 'مادتان مرفوعتان';
+            if (count >= 3 && count <= 10) return `${count} مواد مرفوعة`;
+            return `${count} مادة مرفوعة`;
+        }
+
+        function renderAdminSubjectsTable() {
+            const tbody = document.getElementById('adminSubjectsTableBody');
+            const badge = document.getElementById('totalSubjectsBadge');
+            if (badge) {
+                badge.textContent = formatSubjectsCountArabic(subjectsDatabase.length);
+            }
+            if (!tbody) return;
+
+            if (subjectsDatabase.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-slate-400 font-bold">
+                            لا توجد مواد مرفوعة حالياً على السحابة. ابدأ برفع أول شيت إكسيل من الأعلى.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = subjectsDatabase.map(sub => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3.5 px-4 font-bold text-blue-900">${sub.year}</td>
+                    <td class="py-3.5 px-4 font-extrabold text-slate-900">${sub.subjectName}</td>
+                    <td class="py-3.5 px-4 text-center font-mono font-bold">${sub.maxScore}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg font-bold text-xs">
+                            ${sub.students.length} طالب
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button type="button" onclick="deleteSubject('${sub.id}')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs font-bold transition cursor-pointer" title="حذف المادة">
+                            <i class="fa-solid fa-trash-can ml-1"></i> حذف
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.deleteSubject = async function(id) {
+            try {
+                await deleteDoc(doc(subjectsCollectionRef, id));
+                showToast('تم حذف المادة ونتائجها من السحابة بنجاح', 'info');
+            } catch (err) {
+                console.error("Delete Error:", err);
+                showToast('حدث خطأ أثناء حذف المادة من السحابة', 'error');
+            }
+        };
+
+        // ==========================================
+        // 6. DEVICE LOCKS MANAGEMENT (ADMIN UNBIND)
+        // ==========================================
+        window.renderDeviceLocksTable = function() {
+            const tbody = document.getElementById('adminLocksTableBody');
+            const badge = document.getElementById('totalLocksBadge');
+            const searchInput = document.getElementById('lockSearchInput');
+
+            const allLocks = Object.values(deviceLocksMap).sort((a, b) => (b.boundAt || 0) - (a.boundAt || 0));
+            if (badge) {
+                badge.textContent = `${allLocks.length} أجهزة مرتبطة`;
+            }
+            if (!tbody) return;
+
+            const query = searchInput ? normalizeDigits(searchInput.value).toLowerCase() : '';
+            const filtered = query
+                ? allLocks.filter(l =>
+                    normalizeDigits(l.studentCode).toLowerCase().includes(query) ||
+                    (l.studentName && l.studentName.toLowerCase().includes(query))
+                  )
+                : allLocks;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-8 text-center text-slate-400 font-bold">
+                            ${allLocks.length === 0 ? 'لا توجد أجهزة مرتبطة بأكواد طلاب حالياً.' : 'لا توجد نتائج مطابقة لبحثك.'}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(lock => {
+                const dateStr = lock.boundAt
+                    ? new Date(lock.boundAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })
+                    : 'غير محدد';
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3.5 px-4 font-mono font-black text-blue-950">${lock.studentCode}</td>
+                        <td class="py-3.5 px-4 font-bold text-slate-900">${lock.studentName}</td>
+                        <td class="py-3.5 px-4 text-center text-xs text-slate-500 font-bold whitespace-nowrap">${dateStr}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <button type="button" onclick="unbindStudentDevice('${lock.studentCode}')" class="px-3.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 rounded-lg text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-unlock-keyhole text-amber-700"></i>
+                                <span>فك ارتباط الجهاز</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.unbindStudentDevice = async function(studentCode) {
+            try {
+                const docKey = normalizeDigits(studentCode).toLowerCase();
+                await deleteDoc(doc(deviceLocksCollectionRef, docKey));
+                delete deviceLocksMap[docKey];
+                renderDeviceLocksTable();
+                const localInfo = getLocalBoundStudent();
+                if (localInfo && normalizeDigits(localInfo.studentCode).toLowerCase() === docKey) {
+                    setLocalBoundStudent(null);
+                }
+                showToast(`تم فك ارتباط الجهاز عن الكود (${studentCode}) بنجاح، يمكن للطالب الدخول الآن`, 'success');
+            } catch (err) {
+                console.error("Unbind Error:", err);
+                showToast('حدث خطأ أثناء فك ارتباط الجهاز', 'error');
+            }
+        };
+
+        window.resetCurrentBrowserLock = async function() {
+            const currentDeviceId = getOrCreateDeviceId();
+            const localInfo = getLocalBoundStudent();
+            const bound = Object.values(deviceLocksMap).find(l => l.deviceId === currentDeviceId) || localInfo;
+            if (bound && bound.studentCode) {
+                await window.unbindStudentDevice(bound.studentCode);
+            } else {
+                setLocalBoundStudent(null);
+                showToast('تم تصفير ارتباط هذا المتصفح بنجاح', 'info');
+            }
+        };
+
+        window.downloadSampleExcel = function() {
+            if (typeof XLSX === 'undefined') {
+                showToast('مكتبة الإكسيل قيد التحميل، يرجى الانتظار لحظة', 'error');
+                return;
+            }
+            const sampleData = [
+                ["Student ID", "Student Name", "Seat No", "Group", "Course", "Final", "Midterm", "Control Total", "Control Grade"],
+                ["275250136", "عمر فاروق محمد أحمد", "", "G01", "2103 تشريع القانون الدولي العام", "", 4.5, "", ""],
+                ["275250230", "نورهان طارق علي محمود", "", "G01", "2103 تشريع القانون الدولي العام", "", 5, "", ""],
+                ["275250085", "يوسف أشرف محمود حسن", "", "G01", "2103 تشريع القانون الدولي العام", "", 3.5, "", ""]
+            ];
+            const ws = XLSX.utils.aoa_to_sheet(sampleData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Midterm_Sheet");
+            XLSX.writeFile(wb, "نموذج_شيت_الميدترم_الرسمي.xlsx");
+            showToast('تم تحميل ملف الإكسيل المطابق لهيكل الكنترول الرسمي بنجاح', 'success');
+        };
+
+        // Initialize tables and device banner on load
+        updateDeviceBoundBanner();
+        renderAdminSubjectsTable();
+        renderDeviceLocksTable();
+    </script>
+</body>
+</html>
